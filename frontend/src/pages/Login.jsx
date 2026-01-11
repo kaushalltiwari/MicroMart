@@ -68,7 +68,7 @@ const Login = () => {
                             Sign In
                         </Button>
                         <Typography variant="body2" align="center" color="text.secondary">
-                            Don't have an account? <Link href="#" underline="hover">Sign Up</Link>
+                            Don't have an account? <Link href="/signup" underline="hover">Sign Up</Link>
                         </Typography>
                     </Box>
                 </CardContent>

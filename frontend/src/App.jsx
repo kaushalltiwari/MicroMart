@@ -1,8 +1,9 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import React, { useContext } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+import { AuthProvider, AuthContext } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import ProductList from './pages/ProductList';
 import Cart from './pages/Cart';
 import { ThemeProvider, createTheme, CssBaseline, AppBar, Toolbar, Typography, Button, Container, Box } from '@mui/material';
@@ -48,6 +49,14 @@ const theme = createTheme({
 });
 
 const Navbar = () => {
+  const { user, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <AppBar position="sticky" elevation={0} sx={{ backgroundColor: 'white', color: 'text.primary', borderBottom: '1px solid #e0e0e0' }}>
       <Container maxWidth="lg">
@@ -57,7 +66,18 @@ const Navbar = () => {
           </Typography>
           <Button component={Link} to="/" color="inherit">Home</Button>
           <Button component={Link} to="/products" color="inherit">Products</Button>
-          <Button component={Link} to="/login" color="inherit">Login</Button>
+
+          {user ? (
+            <>
+              <Typography variant="body1" sx={{ mx: 2, fontWeight: 'medium', color: 'primary.dark' }}>
+                Hello, {user.username}
+              </Typography>
+              <Button onClick={handleLogout} color="secondary" variant="outlined" size="small">Logout</Button>
+            </>
+          ) : (
+            <Button component={Link} to="/login" color="inherit">Login</Button>
+          )}
+
           <Button component={Link} to="/cart" color="inherit" startIcon={<ShoppingCartIcon />}>Cart</Button>
         </Toolbar>
       </Container>
@@ -92,6 +112,7 @@ function App() {
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<Signup />} />
                   <Route path="/products" element={<ProductList />} />
                   <Route path="/cart" element={<Cart />} />
                 </Routes>
