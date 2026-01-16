@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: ./services/auth-service
+    container_name: auth-service
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./services/auth-service/auth.db:/app/auth.db
+    environment:
+      - PORT=3001
+      - JWT_SECRET=secret
+      - DB_USER=postgres
+      - DB_HOST=localhost
+      - DB_PASSWORD=password
+      - DB_PORT=5432
+
+  product-service:
+    build: ./services/product-service
+    container_name: product-service
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./services/product-service/products.db:/app/products.db
+    environment:
+      - PORT=3002
+
+  order-service:
+    build: ./services/order-service
+    container_name: order-service
+    ports:
+      - "3003:3003"
+    volumes:
+      - ./services/order-service/orders.db:/app/orders.db
+    environment:
+      - PORT=3003
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - frontend
+      - auth-service
+      - product-service
+      - order-service
